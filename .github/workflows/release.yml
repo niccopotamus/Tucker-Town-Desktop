@@ -1,0 +1,20 @@
+# Joins the two halves pushed to the "upload" branch, checks them, and publishes them as a release.
+# GitHub doesn't take files over 100 MB in an ordinary push.
+name: Release
+on:
+  push:
+    branches: [upload]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat part-* > Tucker-Town-windows.zip
+          sha256sum -c sum.txt
+          gh release create "v$(cat version.txt)" Tucker-Town-windows.zip --target main --title "Tucker Town: Desktop Street $(cat version.txt)" --notes-file notes.md
+          git push origin --delete upload
+        env:
+          GH_TOKEN: ${{ github.token }}
